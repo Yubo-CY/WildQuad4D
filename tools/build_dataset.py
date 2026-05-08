@@ -1,9 +1,11 @@
+import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from configargparse import ArgumentParser
 from pathlib import Path
-from pipeline_database import parse_version
-from track_dataset_builder import DatasetBuilder
-
-from dataset_filter_ids import filter_video_ids, filter_clip_ids, filter_track_ids, keep_track_ids
+from core.database import parse_version
+from core.dataset_builder import DatasetBuilder
+from data.filter_ids import filter_video_ids, filter_clip_ids, filter_track_ids, keep_track_ids
 
 
 def parse_args():

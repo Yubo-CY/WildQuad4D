@@ -9,7 +9,8 @@ from omegaconf import DictConfig, open_dict
 from torch.utils.data import DataLoader
 from accelerate import Accelerator
 from subprocess import run
-from pipeline_utils import images_to_video, validate_all_to_device, get_all_sequence_dirs, copy_results
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from core.utils import images_to_video, validate_all_to_device, get_all_sequence_dirs, copy_results
 
 
 submodule_dir = os.path.abspath("externals/Animals")

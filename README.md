@@ -1,33 +1,114 @@
 # WildQuad4D
 
-WildQuad4D is organized as a staged animal-video data pipeline:
+Data processing pipeline for building an animal video dataset from YouTube, with segmentation, tracking, and multi-modal annotation (depth, optical flow, pose, DINO features). Designed to produce training data for 4D animal reconstruction (Animals / Fauna).
 
-1. Search and download YouTube videos by animal category.
-2. Split raw videos into short clips and filter unusable clips.
-3. Detect, segment, track, clean, and crop single-animal tracks.
-4. Optionally generate depth/occlusion, optical flow, pose, and DINO features.
-5. Build train/test datasets and run external Animals/Fauna reconstruction.
+## Pipeline Overview
 
-## File Map
+```
+Stage 1                Stage 2               Stage 3                Stage 4              Stage 5
+Search &         →     Split &         →     Detect, Track,   →     Build Train/Test  →  Run Fauna
+Download Videos        Filter Clips          Crop Animals           Dataset              Reconstruction
+```
 
-- `download_youtube_videos.py`: CLI entrypoint for YouTube search and download.
-- `youtube_video_downloader.py`: YouTube scraping, downloading, and video database updates.
-- `animal_categories.py`: animal category ids, labels, and category normalization.
-- `split_videos_to_clips.py`: CLI entrypoint for raw video to clip preprocessing.
-- `clip_preprocessor.py`: scene detection, clip splitting, and clip filtering.
-- `build_animal_tracks.py`: CLI entrypoint for clip to animal-track processing.
-- `animal_track_processor.py`: high-level detection, segmentation, tracking cleanup, crop export, and optional modality orchestration.
-- `grounded_sam2_segment_tracker.py`: Grounding DINO + SAM2 detection, segmentation, and mask propagation.
-- `depth_occlusion_processor.py`: Depth Anything wrappers plus depth and occlusion generation.
-- `optical_flow_processor.py`: SEA-RAFT wrapper plus track optical-flow generation.
-- `animal_pose_processor.py`: ViTPose wrapper plus track pose/keypoint generation.
-- `build_track_dataset.py`: CLI entrypoint for train/test dataset construction from tracks.
-- `track_dataset_builder.py`: dataset filtering, split creation, and file linking/copying.
-- `dataset_filter_ids.py`: curated include/exclude ids for dataset construction.
-- `extract_dino_features.py`: CLI entrypoint for DINO feature extraction.
-- `dino_feature_processor.py`: DINO feature extraction, PCA fitting/application, and feature saving.
-- `dino_vit_model.py`: low-level DINO/DINOv2 ViT descriptor extractor.
-- `dino_feature_denoiser.py`: optional DINO feature denoiser.
-- `reconstruct_fauna_videos.py`: external Animals/Fauna reconstruction runner.
-- `pipeline_database.py`: SQLite schema, status management, and database wrapper.
-- `pipeline_utils.py`: shared logging, profiling, image/video, tensor, and result-copy helpers.
+Each stage has a CLI script in `tools/` and reads config from a yaml file (see `configs/default.yml` for all options with defaults).
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+```
+
+You'll also need the external repos for some stages. Clone them into `externals/`:
+
+```bash
+mkdir -p externals
+git clone https://github.com/facebookresearch/sam2.git externals/sam2
+git clone https://github.com/princeton-vl/SEA-RAFT.git externals/SEA_RAFT
+git clone https://github.com/IDEA-Research/Grounded-SAM-2.git externals/Grounded_SAM2
+git clone https://github.com/KevinQH/Animals.git externals/Animals
+```
+
+Download the Fauna pretrained checkpoint into `externals/Animals/results/fauna/pretrained_fauna/`.
+
+## Usage
+
+All scripts are run from the repo root. Each takes a `--config` flag pointing to a yaml file.
+
+**Stage 1: Download videos**
+```bash
+python tools/download_videos.py --config configs/default.yml --base_path data --categories cat dog
+```
+
+**Stage 2: Split into clips**
+```bash
+python tools/split_clips.py --config configs/default.yml --base_path data --version v1
+```
+
+**Stage 3: Track and crop animals**
+```bash
+python tools/build_tracks.py --config configs/default.yml --base_path data \
+    --compute_occlusion --compute_flow --compute_pose
+```
+
+**Stage 4: Build dataset**
+```bash
+python tools/build_dataset.py --config configs/default.yml --base_path data --train_proportion 0.8
+```
+
+**Stage 5: Extract DINO features** (optional, runs on the built dataset)
+```bash
+python tools/extract_features.py --config configs/default.yml --dataset_dir data/data_v1/train \
+    --pca_mode fit --model_type dinov2_vits14
+```
+
+**Stage 6: Fauna reconstruction**
+```bash
+python tools/reconstruct_fauna.py +data_dir=data/track_v1/cat
+```
+
+## Project Layout
+
+```
+configs/
+    default.yml            # all config keys with defaults
+tools/
+    download_videos.py     # stage 1 entry point
+    split_clips.py         # stage 2 entry point
+    build_tracks.py        # stage 3 entry point
+    build_dataset.py       # stage 4 entry point
+    extract_features.py    # stage 5 entry point
+    reconstruct_fauna.py   # stage 6 entry point
+data/
+    categories.py          # animal category id/name mapping
+    filter_ids.py          # curated track ids for benchmark splits
+core/
+    downloader.py          # YouTube scraping + downloading
+    preprocessor.py        # scene detection + clip splitting
+    tracker.py             # orchestrates detection, tracking, crop
+    segmenter.py           # Grounding DINO + SAM2
+    depth.py               # Depth Anything + occlusion maps
+    flow.py                # SEA-RAFT optical flow
+    pose.py                # ViTPose animal keypoints
+    features.py            # DINO feature extraction + PCA
+    vit.py                 # DINO/DINOv2 ViT descriptor
+    denoiser.py            # DINO feature denoiser (optional)
+    dataset_builder.py     # train/test split + file linking
+    database.py            # SQLite pipeline state management
+    utils.py               # shared logging, image/video helpers
+```
+
+## Config
+
+All tunable parameters live in `configs/default.yml`. The key groups are:
+
+- **download**: `max_download`, `max_video_per_category`
+- **clip splitting**: `shot_detector_threshold`, `clip_filter_threshold`, `min_scene_len`, `max_scene_len`
+- **tracking**: `overlap_iou_threshold`, `bbox_area_threshold`, `crop_height`, `crop_width`, `crop_margin`, `consistency_iou_threshold`, `tracking_sam_step`, `max_track_gap`
+- **annotation**: `compute_occlusion`, `compute_flow`, `compute_pose`, and corresponding batch sizes
+- **features**: `pca_mode`, `pca_dim`, `model_type`, `denoise`
+
+## Notes
+
+- The pipeline uses SQLite (`data/database.sqlite`) to track processing state across stages. Re-running a stage picks up where it left off.
+- `data/filter_ids.py` contains a curated list of track IDs for the benchmark test set. Adjust as needed.
+- Pose estimation requires mmcv and mmpose (`pip install mmcv-full<2 mmpose<1`).

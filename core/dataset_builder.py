@@ -8,7 +8,7 @@ import subprocess
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from pipeline_database import Database
+from core.database import Database
 
 
 class DatasetBuilder:

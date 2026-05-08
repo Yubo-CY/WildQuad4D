@@ -18,7 +18,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.common.exceptions import StaleElementReferenceException
 
-from pipeline_database import Database, Status
+from core.database import Database, Status
 
 
 class YoutubeDownloader:

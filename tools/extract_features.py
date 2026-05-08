@@ -1,7 +1,10 @@
+import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 from pathlib import Path
 from configargparse import ArgumentParser
-from dino_feature_processor import FeatureExtractor
+from core.features import FeatureExtractor
 
 
 def parse_args():

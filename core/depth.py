@@ -9,7 +9,7 @@ from torch.utils.data import Dataset, DataLoader
 import torch.nn.functional as F
 from transformers import AutoImageProcessor, AutoModelForDepthEstimation
 
-from pipeline_utils import get_frame_images
+from core.utils import get_frame_images
 
 """
 Mostly adapted from 

@@ -1,11 +1,12 @@
 import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from configargparse import ArgumentParser
 from pathlib import Path
-from animal_categories import category_ids, process_category
-from youtube_video_downloader import YoutubeDownloader
-from pipeline_utils import Logger
-
-from pipeline_database import parse_version
+from data.categories import category_ids, process_category
+from core.downloader import YoutubeDownloader
+from core.utils import Logger
+from core.database import parse_version
 
 
 def parse_args():

@@ -1,11 +1,13 @@
 import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import torch
 from pathlib import Path
 from configargparse import ArgumentParser
 from omegaconf import OmegaConf
-from animal_track_processor import AnimalTracker
-from pipeline_utils import Logger
-from pipeline_database import parse_version
+from core.tracker import AnimalTracker
+from core.utils import Logger
+from core.database import parse_version
 
 
 TRACK_CONFIG_KEYS = (

@@ -14,12 +14,12 @@ import supervision as sv
 from copy import deepcopy
 from random import shuffle
 from moviepy.editor import VideoFileClip
-from depth_occlusion_processor import OcclusionProcessor
-from optical_flow_processor import FlowProcessor
-from animal_pose_processor import PoseProcessor
-from grounded_sam2_segment_tracker import GroundedSAM2Tracker
-from pipeline_utils import get_frame_images, Profiler, crop
-from pipeline_database import Database, Status
+from core.depth import OcclusionProcessor
+from core.flow import FlowProcessor
+from core.pose import PoseProcessor
+from core.segmenter import GroundedSAM2Tracker
+from core.utils import get_frame_images, Profiler, crop
+from core.database import Database, Status
 
 
 class AnimalTracker:

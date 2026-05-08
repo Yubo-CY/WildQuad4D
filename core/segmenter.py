@@ -14,7 +14,7 @@ from sam2.sam2_image_predictor import SAM2ImagePredictor
 from sam2.build_sam import build_sam2_video_predictor, build_sam2
 
 from externals.Grounded_SAM2.utils.mask_dictionary_model import MaskDictionaryModel, ObjectInfo
-from pipeline_utils import get_frame_images, Profiler
+from core.utils import get_frame_images, Profiler
 
 
 class GroundedSAM2Tracker:

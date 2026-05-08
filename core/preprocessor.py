@@ -20,8 +20,8 @@ from scenedetect import detect, split_video_ffmpeg, ContentDetector
 from scenedetect.frame_timecode import FrameTimecode
 from scenedetect.scene_detector import FlashFilter
 
-from pipeline_utils import timecode_to_second
-from pipeline_database import Database, Status
+from core.utils import timecode_to_second
+from core.database import Database, Status
 
 matplotlib.use("agg")
 

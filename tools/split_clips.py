@@ -1,11 +1,12 @@
 import sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from configargparse import ArgumentParser
 from pathlib import Path
 from omegaconf import OmegaConf
-
-import pipeline_database as db
-from clip_preprocessor import VideoPreprocessor
-from pipeline_utils import Logger
+from core import database as db
+from core.preprocessor import VideoPreprocessor
+from core.utils import Logger
 
 
 PREPROCESS_CONFIG_KEYS = (

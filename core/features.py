@@ -15,9 +15,9 @@ import torch.nn.functional as F
 import numpy as np
 import faiss
 
-from pipeline_utils import Profiler, gpu_memory_usage
-from dino_vit_model import DINOExtractor
-from dino_feature_denoiser import Denoiser
+from core.utils import Profiler, gpu_memory_usage
+from core.vit import DINOExtractor
+from core.denoiser import Denoiser
 
 
 class FeatureExtractor:

@@ -1,0 +1,40 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# data output directory (but keep source code in data/)
+data/*.sqlite
+data/video*/
+data/clip*/
+data/track*/
+data/data*/
+
+# media files
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# model weights & checkpoints
+*.pth
+*.bin
+*.pkl
+*.ckpt
+
+# externals (cloned repos)
+externals/
+
+# os
+.DS_Store
+Thumbs.db
+
+# wandb / logging
+wandb/
+outputs/
+logs/
+
+# hydra
+.multirun/
