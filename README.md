@@ -4,11 +4,7 @@ Data processing pipeline for building an animal video dataset from YouTube, with
 
 ## Pipeline Overview
 
-```
-Stage 1                Stage 2               Stage 3                Stage 4              Stage 5
-Search &         →     Split &         →     Detect, Track,   →     Build Train/Test  →  Run Fauna
-Download Videos        Filter Clips          Crop Animals           Dataset              Reconstruction
-```
+<img src="assets/pipeline.png" width="800">
 
 Each stage has a CLI script in `tools/` and reads config from a yaml file (see `configs/default.yml` for all options with defaults).
 
