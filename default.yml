@@ -1,0 +1,36 @@
+base_path: "data"
+db_path: "data/database.sqlite"
+
+max_download: 10
+
+shot_detector_threshold: 27
+clip_filter_threshold: 25
+min_scene_len: 50
+max_scene_len: 1000
+still_frame_filter_threshold: 0.1
+
+overlap_iou_threshold: 0.1
+truncation_border_width: 3
+bbox_area_threshold: 65536
+crop_margin: 0.1
+crop_height: 512
+crop_width: 512
+track_min_scene_len: 20
+consistency_iou_threshold: 0.5
+occlusion_batch_size: 32
+flow_batch_size: 4
+pose_method: vitpose
+pose_batch_size: 1
+tracking_sam_step: 50
+max_track_gap: 5
+
+compute_occlusion: True
+compute_flow: True
+compute_pose: True
+verbose: True
+save_visualization: True
+
+pca_mode: apply
+pca_path: data/fauna_pca.bin
+model_type: dinov2_vits14
+denoise: False

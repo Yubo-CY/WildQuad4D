@@ -1,0 +1,57 @@
+import sys
+from configargparse import ArgumentParser
+from pathlib import Path
+from animal_categories import category_ids, process_category
+from youtube_video_downloader import YoutubeDownloader
+from pipeline_utils import Logger
+
+from pipeline_database import parse_version
+
+
+def parse_args():
+    parser = ArgumentParser(description='')
+    parser.add_argument("--config", type=str, required=True, is_config_file=True, help="Specify a config file path")
+    parser.add_argument("--base_path", type=str, help="Base path to the dataset")
+    parser.add_argument("--db_path", type=str, help="Path to database file")
+    parser.add_argument("--max_download", type=int, default=None, help="Max number of videos to download")
+    parser.add_argument("--max_video_per_category", type=int, default=None, help="Max number of videos to download per category")
+    parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--version", type=str, default=None, help="Version of the dataset")
+    parser.add_argument(
+        "--categories", type=str, nargs='+', default=None,
+        help="Category ids or names to download, None to download all categories listed in animal_categories.py"
+    )
+    parser.add_argument(
+        "--scrape_method", type=str, default="selenium", choices=["selenium", "pytube"],
+        help="Method to scrape youtube video ids"
+    )
+    parser.add_argument(
+        "--num_processes", type=int, default=10,
+        help="Number of processes used in multiprocess downloading"
+    )
+    parsed_args, _ = parser.parse_known_args()
+    return parsed_args
+
+
+if __name__ == "__main__":
+    args = parse_args()
+    video_version = parse_version(args.version).get("video")
+    video_dir = f"video_{video_version}" if video_version else "video"
+    sys.stdout = Logger(Path(args.base_path) / video_dir / "log.txt")
+    if args.categories is None:
+        args.categories = list(category_ids.keys())
+    for cat in args.categories:
+        _, animal = process_category(cat)
+        downloader = YoutubeDownloader(
+            download_dir=Path(args.base_path) / video_dir / animal,
+            db_path=args.db_path,
+            category=animal,
+            scrape_method=args.scrape_method,
+            max_download=args.max_download,
+            max_video_per_category=args.max_video_per_category,
+            num_processes=args.num_processes,
+            verbose=args.verbose,
+            version=args.version
+        )
+        video_paths = downloader.run()
+        print(f"Finished downloading {animal}")
